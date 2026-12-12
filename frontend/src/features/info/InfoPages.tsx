@@ -425,31 +425,30 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* Founder */}
-      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
-        <div className="grid grid-cols-1 md:grid-cols-5">
-          <div className="relative md:col-span-2 bg-[#EBF2F7]">
+      <section className="rounded-[12px] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <div className="relative h-[160px] w-[134px] shrink-0 overflow-hidden rounded-[10px] bg-[#EBF2F7] sm:h-[168px] sm:w-[140px] md:h-[180px] md:w-[150px]">
             <img
               src={founderPhoto}
               alt="Mr. Shehan Shafi, founder of Imanya Fancy Goods (Pvt) Ltd."
               loading="lazy"
-              className="h-64 w-full object-cover object-top sm:h-80 md:h-full"
+              className="h-full w-full object-cover object-top"
             />
-            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-[#2C6291] via-[#4C9091] to-[#9AC640]" />
+            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#2C6291] via-[#4C9091] to-[#9AC640]" />
           </div>
-          <div className="md:col-span-3 flex flex-col justify-center p-6 sm:p-10">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#4C9091]">Meet the founder</p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Mr. Shehan Shafi</h2>
-            <p className="mt-1 text-sm font-semibold text-[#2C6291]">Founder, Imanya Fancy Goods (Pvt) Ltd.</p>
-            <p className="mt-5 text-sm sm:text-base text-slate-600 leading-relaxed">
+          <div className="flex-1 text-center sm:text-left">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#4C9091]">Meet the founder</p>
+            <h2 className="mt-0.5 font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Mr. Shehan Shafi</h2>
+            <p className="text-xs font-semibold text-[#2C6291]">Founder, Imanya Fancy Goods (Pvt) Ltd.</p>
+            <p className="mt-2 text-xs leading-snug text-slate-600 sm:text-sm">
               Shehan Shafi founded Imanya Fancy Goods as an importer and distribution wholesaler of fancy items,
-              stationery, kitchen items and hardware tools. The company imports its stock directly and supplies
-              retailers and customers across Sri Lanka.
+              stationery, kitchen items and hardware tools, supplying retailers and customers across Sri Lanka.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:justify-start">
               {PRODUCT_LINES.map(({ title }) => (
                 <span
                   key={title}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700"
+                  className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700"
                 >
                   {title}
                 </span>
