@@ -29,7 +29,9 @@ export const UserModal: React.FC<UserModalProps> = ({
   onSuccess,
   roles,
 }) => {
-  const staffRoles = roles.filter((r) => r.name !== 'Customer');
+  const staffRoles = roles.filter(
+    (r) => r.name !== 'Customer' && r.name !== 'Super Administrator' && r.name !== 'SUPER_ADMIN'
+  );
 
   const [otpChallenge, setOtpChallenge] = useState<OTPChallenge | null>(null);
   const [showOtpModal, setShowOtpModal] = useState(false);
@@ -184,7 +186,11 @@ export const UserModal: React.FC<UserModalProps> = ({
         const hasOrderEdit = permissions.find((p) => p.key === 'orders')?.edit;
 
         if (hasProdEdit && hasOrderEdit) {
-          targetRoleId = staffRoles.find((r) => r.name === 'Super Administrator')?.id || 1;
+          targetRoleId =
+            staffRoles.find((r) => r.name === 'ADMIN')?.id ||
+            staffRoles.find((r) => r.name === 'Inventory Manager')?.id ||
+            staffRoles[0]?.id ||
+            2;
         } else if (hasProdEdit) {
           targetRoleId = staffRoles.find((r) => r.name === 'Inventory Manager')?.id || 2;
         } else if (hasOrderEdit) {

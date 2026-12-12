@@ -75,7 +75,7 @@ func TestUserStatusChanges(t *testing.T) {
 	ctx := context.Background()
 
 	admin, err := svc.CreateUser(ctx, "seed", &dto.CreateUserRequest{
-		RoleID: 1, Username: "boss", Email: "boss@imanya.local", Password: "SuperAdmin#2026", FirstName: "Head", LastName: "Admin",
+		RoleID: 2, Username: "boss", Email: "boss@imanya.local", Password: "SuperAdmin#2026", FirstName: "Head", LastName: "Admin",
 	}, "127.0.0.1", "test")
 	require.NoError(t, err)
 	staff, err := svc.CreateUser(ctx, admin.ID, staffRequest("orders.kasun", "kasun@imanya.local"), "127.0.0.1", "test")
@@ -127,7 +127,7 @@ func TestChangeOwnPassword(t *testing.T) {
 	ctx := context.Background()
 
 	admin, err := svc.CreateUser(ctx, "seed", &dto.CreateUserRequest{
-		RoleID: 1, Username: "boss", Email: "boss@imanya.local", Password: "Admin@123456", FirstName: "Head", LastName: "Admin",
+		RoleID: 2, Username: "boss", Email: "boss@imanya.local", Password: "Admin@123456", FirstName: "Head", LastName: "Admin",
 	}, "127.0.0.1", "test")
 	require.NoError(t, err)
 

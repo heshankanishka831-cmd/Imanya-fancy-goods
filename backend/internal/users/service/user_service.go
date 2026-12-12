@@ -18,6 +18,12 @@ import (
 	"gorm.io/gorm"
 )
 
+const (
+	SuperAdminRoleID          = 1
+	DesignatedSuperAdminID    = "00000000-0000-0000-0000-000000000001"
+	DesignatedSuperAdminEmail = "imanyafancygoods@gmail.com"
+)
+
 type UserService interface {
 	SetOTPService(otpService otpSvc.OTPService, db *gorm.DB)
 	CreateUser(ctx context.Context, actorID string, req *dto.CreateUserRequest, ip, ua string) (*dto.UserResponse, error)
@@ -27,6 +33,7 @@ type UserService interface {
 	ListUsers(ctx context.Context, page, limit int) ([]dto.UserResponse, int64, error)
 	GetUserByID(ctx context.Context, id string) (*dto.UserResponse, error)
 	UpdateUserStatus(ctx context.Context, actorID, targetID string, isActive bool, ip, ua string) error
+	UpdateUserRole(ctx context.Context, actorID, targetID string, newRoleID int, ip, ua string) error
 	GetRoles(ctx context.Context) ([]model.Role, error)
 	ChangeOwnPassword(ctx context.Context, userID string, req *dto.ChangeOwnPasswordRequest, ip, ua string) error
 }
@@ -53,6 +60,10 @@ func (s *userService) CreateUser(ctx context.Context, actorID string, req *dto.C
 }
 
 func (s *userService) CreateStaffWithOTP(ctx context.Context, actorID string, req *dto.CreateUserRequest, ip, ua string) (*dto.UserResponse, *otpSvc.OTPChallenge, error) {
+	if req.RoleID == SuperAdminRoleID {
+		return nil, nil, errors.New("cannot assign Super Administrator role: only one designated Super Admin is allowed")
+	}
+
 	cleanEmail := strings.ToLower(strings.TrimSpace(req.Email))
 	username := strings.TrimSpace(req.Username)
 	if username == "" {
@@ -236,6 +247,10 @@ func (s *userService) UpdateUserStatus(ctx context.Context, actorID, targetID st
 		return err
 	}
 
+	if (user.RoleID == SuperAdminRoleID || user.ID == DesignatedSuperAdminID) && !isActive {
+		return errors.New("cannot deactivate or suspend the designated Super Administrator account")
+	}
+
 	oldStatus := user.IsActive
 	user.IsActive = isActive
 	if isActive {
@@ -254,6 +269,32 @@ func (s *userService) UpdateUserStatus(ctx context.Context, actorID, targetID st
 		ip, ua,
 	)
 
+	return nil
+}
+
+func (s *userService) UpdateUserRole(ctx context.Context, actorID, targetID string, newRoleID int, ip, ua string) error {
+	if actorID == targetID {
+		return errors.New("cannot change your own role")
+	}
+	if newRoleID == SuperAdminRoleID {
+		return errors.New("cannot assign Super Administrator role: only one designated Super Admin is allowed")
+	}
+	user, err := s.repo.GetByID(ctx, targetID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return errors.New("user not found")
+		}
+		return err
+	}
+	if user.RoleID == SuperAdminRoleID || user.ID == DesignatedSuperAdminID {
+		return errors.New("cannot modify the designated Super Administrator role")
+	}
+	oldRoleID := user.RoleID
+	user.RoleID = newRoleID
+	if err := s.repo.Update(ctx, user); err != nil {
+		return err
+	}
+	s.auditService.LogAction(ctx, &actorID, "UPDATE_USER_ROLE", "users", targetID, map[string]int{"role_id": oldRoleID}, map[string]int{"role_id": newRoleID}, ip, ua)
 	return nil
 }
 
