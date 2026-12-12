@@ -1,0 +1,8 @@
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS status VARCHAR(32) NOT NULL DEFAULT 'ACTIVE',
+    ADD COLUMN IF NOT EXISTS phone VARCHAR(32) NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS department VARCHAR(100) NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ NULL;
+
+UPDATE users SET status = 'DISABLED' WHERE is_active = FALSE;
+UPDATE users SET status = 'ACTIVE', verified_at = COALESCE(verified_at, updated_at) WHERE is_active = TRUE;

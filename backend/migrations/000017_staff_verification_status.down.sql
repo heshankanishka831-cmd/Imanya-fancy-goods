@@ -1,0 +1,5 @@
+ALTER TABLE users
+    DROP COLUMN IF EXISTS verified_at,
+    DROP COLUMN IF EXISTS department,
+    DROP COLUMN IF EXISTS phone,
+    DROP COLUMN IF EXISTS status;

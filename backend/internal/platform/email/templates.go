@@ -9,6 +9,7 @@ const (
 	PurposeRegister      = "REGISTER"
 	PurposeChangeEmail   = "CHANGE_EMAIL"
 	PurposeResetPassword = "RESET_PASSWORD"
+	PurposeStaffVerify   = "STAFF_VERIFY"
 )
 
 // BuildOTPEmailContent renders responsive HTML and plain-text OTP email bodies
@@ -41,6 +42,13 @@ func BuildOTPEmailContent(brandName, recipientName, otpCode, purpose string, exp
 		intro = fmt.Sprintf("We received a request to reset the password for your %s customer account. Enter the 6-digit code below to choose a new password. If you did not request this, you can ignore this email and your password will stay the same.", safeBrand)
 		plainIntro = fmt.Sprintf("We received a request to reset the password for your %s customer account. Enter the 6-digit code below to choose a new password. If you did not request this, you can ignore this email and your password will stay the same.", brandName)
 		subject = fmt.Sprintf("%s — Password Reset Code (%d-min expiry)", brandName, expiryMinutes)
+	}
+
+	if purpose == PurposeStaffVerify {
+		heading = "Verify Your Staff Account"
+		intro = fmt.Sprintf("An administrator has created a staff account for you at %s. Enter the 6-digit verification code below to verify your email address and activate your staff account.", safeBrand)
+		plainIntro = fmt.Sprintf("An administrator has created a staff account for you at %s. Enter the 6-digit verification code below to verify your email address and activate your staff account.", brandName)
+		subject = fmt.Sprintf("Verify Your Staff Account - %s", brandName)
 	}
 
 	htmlBody = fmt.Sprintf(`<!DOCTYPE html>

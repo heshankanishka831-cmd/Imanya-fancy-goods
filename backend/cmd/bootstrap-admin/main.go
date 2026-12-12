@@ -17,10 +17,15 @@ import (
 )
 
 const (
-	seededAdminID       = "00000000-0000-0000-0000-000000000001"
-	seededAdminRoleID   = 1
-	legacyAdminHash     = "$2a$10$m8P9pwu8VlUR3o.SJB/ur.UmmZ/XsGkXtC5Q6jp.kcZfB5EDdOlWW"
-	adminPasswordEnvKey = "BOOTSTRAP_ADMIN_PASSWORD"
+	seededAdminID            = "00000000-0000-0000-0000-000000000001"
+	seededAdminRoleID        = 1
+	legacyAdminHash          = "$2a$10$m8P9pwu8VlUR3o.SJB/ur.UmmZ/XsGkXtC5Q6jp.kcZfB5EDdOlWW"
+	adminPasswordEnvKey      = "BOOTSTRAP_ADMIN_PASSWORD"
+	adminUsernameEnvKey      = "BOOTSTRAP_ADMIN_USERNAME"
+	adminEmailEnvKey         = "BOOTSTRAP_ADMIN_EMAIL"
+	adminAllowShortEnvKey    = "BOOTSTRAP_ADMIN_ALLOW_APPROVED_SHORT_PASSWORD"
+	defaultMinPasswordLength = 12
+	approvedMinPasswordLen   = 10
 )
 
 func main() {
@@ -62,12 +67,19 @@ func run() error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+	updates := map[string]interface{}{
+		"password_hash": string(hash),
+		"is_active":     true,
+	}
+	if username := os.Getenv(adminUsernameEnvKey); username != "" {
+		updates["username"] = username
+	}
+	if email := os.Getenv(adminEmailEnvKey); email != "" {
+		updates["email"] = email
+	}
 	result := db.DB.WithContext(ctx).Model(&userModel.User{}).
-		Where("id = ? AND role_id = ? AND is_active = FALSE", seededAdminID, seededAdminRoleID).
-		Updates(map[string]interface{}{
-			"password_hash": string(hash),
-			"is_active":     true,
-		})
+		Where("id = ? AND role_id = ?", seededAdminID, seededAdminRoleID).
+		Updates(updates)
 	if result.Error != nil {
 		return fmt.Errorf("activate bootstrap administrator: %w", result.Error)
 	}
@@ -80,8 +92,12 @@ func run() error {
 }
 
 func validateBootstrapPassword(password string) error {
-	if len(password) < 12 || len(password) > 72 {
-		return errors.New("BOOTSTRAP_ADMIN_PASSWORD must contain 12 to 72 bytes")
+	minLen := defaultMinPasswordLength
+	if os.Getenv(adminAllowShortEnvKey) == "true" {
+		minLen = approvedMinPasswordLen
+	}
+	if len(password) < minLen || len(password) > 72 {
+		return fmt.Errorf("BOOTSTRAP_ADMIN_PASSWORD must contain %d to 72 bytes", minLen)
 	}
 	if bcrypt.CompareHashAndPassword([]byte(legacyAdminHash), []byte(password)) == nil {
 		return errors.New("BOOTSTRAP_ADMIN_PASSWORD must not use the legacy public password")
