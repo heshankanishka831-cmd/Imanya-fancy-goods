@@ -15,6 +15,13 @@ func (Role) TableName() string {
 	return "roles"
 }
 
+const (
+	StatusPendingVerification = "PENDING_VERIFICATION"
+	StatusActive              = "ACTIVE"
+	StatusSuspended           = "SUSPENDED"
+	StatusDisabled            = "DISABLED"
+)
+
 type User struct {
 	ID           string    `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
 	RoleID       int       `gorm:"not null" json:"role_id"`
@@ -26,9 +33,13 @@ type User struct {
 	LastName      string    `gorm:"type:varchar(100);not null" json:"last_name"`
 	// No gorm default tag: with default:true, GORM skips a false value on insert and the
 	// column default (true) wins. The DB column keeps its default; create paths set this explicitly.
-	IsActive      bool      `gorm:"not null" json:"is_active"`
-	EmailVerified bool      `gorm:"not null;default:false" json:"email_verified"`
-	CreatedAt     time.Time `gorm:"autoCreateTime" json:"created_at"`
+	IsActive      bool       `gorm:"not null" json:"is_active"`
+	EmailVerified bool       `gorm:"not null;default:false" json:"email_verified"`
+	Status        string     `gorm:"type:varchar(32);not null;default:'ACTIVE'" json:"status"`
+	Phone         string     `gorm:"type:varchar(32);not null;default:''" json:"phone"`
+	Department    string     `gorm:"type:varchar(100);not null;default:''" json:"department"`
+	VerifiedAt    *time.Time `json:"verified_at"`
+	CreatedAt     time.Time  `gorm:"autoCreateTime" json:"created_at"`
 	UpdatedAt     time.Time `gorm:"autoUpdateTime" json:"updated_at"`
 }
 

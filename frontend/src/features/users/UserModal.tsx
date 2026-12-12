@@ -3,7 +3,8 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { adminApi } from '../../services/endpoints';
-import { Role } from '../../types';
+import { OTPChallenge, Role } from '../../types';
+import { StaffOTPModal } from './StaffOTPModal';
 import { ShieldCheck, Info, Check, Eye, Edit3, Lock, Shield } from 'lucide-react';
 
 interface UserModalProps {
@@ -29,6 +30,9 @@ export const UserModal: React.FC<UserModalProps> = ({
   roles,
 }) => {
   const staffRoles = roles.filter((r) => r.name !== 'Customer');
+
+  const [otpChallenge, setOtpChallenge] = useState<OTPChallenge | null>(null);
+  const [showOtpModal, setShowOtpModal] = useState(false);
 
   const [formData, setFormData] = useState({
     role_id: 1,
@@ -190,13 +194,19 @@ export const UserModal: React.FC<UserModalProps> = ({
         }
       }
 
-      await adminApi.createUser({
+      const res = await adminApi.createUser({
         ...formData,
         role_id: Number(targetRoleId),
       });
 
-      onSuccess();
-      onClose();
+      const payload = res.data as any;
+      if (payload?.otp_challenge) {
+        setOtpChallenge(payload.otp_challenge);
+        setShowOtpModal(true);
+      } else {
+        onSuccess();
+        onClose();
+      }
 
       // Reset form
       setFormData({
@@ -216,6 +226,7 @@ export const UserModal: React.FC<UserModalProps> = ({
   };
 
   return (
+    <>
     <Modal
       isOpen={isOpen}
       onClose={onClose}
@@ -392,5 +403,19 @@ export const UserModal: React.FC<UserModalProps> = ({
         </div>
       </form>
     </Modal>
+    <StaffOTPModal
+      isOpen={showOtpModal}
+      challenge={otpChallenge}
+      onClose={() => {
+        setShowOtpModal(false);
+        setOtpChallenge(null);
+        onSuccess();
+        onClose();
+      }}
+      onVerified={() => {
+        onSuccess();
+      }}
+    />
+    </>
   );
 };

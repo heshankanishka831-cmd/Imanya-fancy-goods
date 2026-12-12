@@ -418,7 +418,15 @@ export const adminApi = {
     return res.data;
   },
   createUser: async (data: any) => {
-    const res = await api.post<ApiResponse<User>>('/users', data);
+    const res = await api.post<ApiResponse<User | { user: User; otp_challenge: OTPChallenge }>>('/users', data);
+    return res.data;
+  },
+  verifyStaffOTP: async (payload: { verification_id: string; email: string; otp: string }) => {
+    const res = await api.post<ApiResponse<User>>('/users/verify-otp', payload);
+    return res.data;
+  },
+  resendStaffOTP: async (payload: { verification_id?: string; email: string }) => {
+    const res = await api.post<ApiResponse<OTPChallenge>>('/users/resend-otp', payload);
     return res.data;
   },
   updateUserStatus: async (id: string, isActive: boolean) => {

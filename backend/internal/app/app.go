@@ -180,6 +180,7 @@ func Bootstrap() (*Application, error) {
 	aService := auditService.NewAuditService(aRepo)
 	uService := userService.NewUserService(uRepo, aService)
 	otpService := otpSvc.NewOTPService(oOTPRepo, emailSender, cfg.SMTPFromName)
+	uService.SetOTPService(otpService, db.DB)
 	authSvc := authService.NewAuthService(uRepo, custRepo, otpService, aService, cfg.JWTSecret, cfg.JWTExpirationHours, db.DB)
 	iService := invService.NewInventoryService(iRepo, aService, db.DB)
 	catService := catalogService.NewCategoryService(catRepo, aService)

@@ -102,6 +102,15 @@ func (s *authService) Login(ctx context.Context, req *dto.LoginRequest, ip, ua s
 		user = userByUsername
 	}
 
+	switch user.Status {
+	case userModel.StatusPendingVerification:
+		return nil, errors.New("please verify your email address before signing in")
+	case userModel.StatusSuspended:
+		return nil, errors.New("this account has been suspended. Please contact an administrator")
+	case userModel.StatusDisabled:
+		return nil, errors.New("this account has been deactivated. Please contact an administrator")
+	}
+
 	if !user.IsActive {
 		return nil, errors.New("this account has been deactivated. Please contact an administrator")
 	}

@@ -4,8 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
+	"time"
 
 	"distribution-management/internal/audit/service"
+	otpSvc "distribution-management/internal/otp/service"
+	"distribution-management/internal/platform/email"
 	"distribution-management/internal/users/dto"
 	"distribution-management/internal/users/model"
 	"distribution-management/internal/users/repository"
@@ -15,7 +19,11 @@ import (
 )
 
 type UserService interface {
+	SetOTPService(otpService otpSvc.OTPService, db *gorm.DB)
 	CreateUser(ctx context.Context, actorID string, req *dto.CreateUserRequest, ip, ua string) (*dto.UserResponse, error)
+	CreateStaffWithOTP(ctx context.Context, actorID string, req *dto.CreateUserRequest, ip, ua string) (*dto.UserResponse, *otpSvc.OTPChallenge, error)
+	VerifyStaffOTP(ctx context.Context, actorID string, req *dto.VerifyStaffOTPRequest, ip, ua string) (*dto.UserResponse, error)
+	ResendStaffOTP(ctx context.Context, actorID string, req *dto.ResendStaffOTPRequest, ip, ua string) (*otpSvc.OTPChallenge, error)
 	ListUsers(ctx context.Context, page, limit int) ([]dto.UserResponse, int64, error)
 	GetUserByID(ctx context.Context, id string) (*dto.UserResponse, error)
 	UpdateUserStatus(ctx context.Context, actorID, targetID string, isActive bool, ip, ua string) error
@@ -26,40 +34,82 @@ type UserService interface {
 type userService struct {
 	repo         repository.UserRepository
 	auditService service.AuditService
+	otpService   otpSvc.OTPService
+	db           *gorm.DB
 }
 
 func NewUserService(repo repository.UserRepository, auditService service.AuditService) UserService {
 	return &userService{repo: repo, auditService: auditService}
 }
 
+func (s *userService) SetOTPService(otpService otpSvc.OTPService, db *gorm.DB) {
+	s.otpService = otpService
+	s.db = db
+}
+
 func (s *userService) CreateUser(ctx context.Context, actorID string, req *dto.CreateUserRequest, ip, ua string) (*dto.UserResponse, error) {
+	user, _, err := s.CreateStaffWithOTP(ctx, actorID, req, ip, ua)
+	return user, err
+}
+
+func (s *userService) CreateStaffWithOTP(ctx context.Context, actorID string, req *dto.CreateUserRequest, ip, ua string) (*dto.UserResponse, *otpSvc.OTPChallenge, error) {
+	cleanEmail := strings.ToLower(strings.TrimSpace(req.Email))
+	username := strings.TrimSpace(req.Username)
+	if username == "" {
+		username = cleanEmail
+	}
+
 	// Check existing email
-	if existing, _ := s.repo.GetByEmail(ctx, req.Email); existing != nil {
-		return nil, errors.New("a user with this email address already exists")
+	if existing, _ := s.repo.GetByEmail(ctx, cleanEmail); existing != nil {
+		return nil, nil, errors.New("a user with this email address already exists")
 	}
 
 	// Check existing username
-	if existing, _ := s.repo.GetByUsername(ctx, req.Username); existing != nil {
-		return nil, errors.New("this username is already taken")
+	if existing, _ := s.repo.GetByUsername(ctx, username); existing != nil {
+		return nil, nil, errors.New("this username is already taken")
 	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), 10)
 	if err != nil {
-		return nil, fmt.Errorf("failed to hash password: %w", err)
+		return nil, nil, fmt.Errorf("failed to hash password: %w", err)
+	}
+
+	requireOTP := s.otpService != nil
+	status := model.StatusActive
+	if requireOTP {
+		status = model.StatusPendingVerification
 	}
 
 	user := &model.User{
-		RoleID:       req.RoleID,
-		Username:     req.Username,
-		Email:        req.Email,
-		PasswordHash: string(hashedPassword),
-		FirstName:    req.FirstName,
-		LastName:     req.LastName,
-		IsActive:     true,
+		RoleID:        req.RoleID,
+		Username:      username,
+		Email:         cleanEmail,
+		PasswordHash:  string(hashedPassword),
+		FirstName:     strings.TrimSpace(req.FirstName),
+		LastName:      strings.TrimSpace(req.LastName),
+		Phone:         strings.TrimSpace(req.Phone),
+		Department:    strings.TrimSpace(req.Department),
+		Status:        status,
+		IsActive:      !requireOTP,
+		EmailVerified: !requireOTP,
 	}
 
 	if err := s.repo.Create(ctx, user); err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+
+	var challenge *otpSvc.OTPChallenge
+	if requireOTP {
+		challenge, err = s.otpService.IssueOTP(ctx, otpSvc.IssueOTPParams{
+			Purpose:       email.PurposeStaffVerify,
+			Email:         user.Email,
+			RecipientName: strings.TrimSpace(user.FirstName + " " + user.LastName),
+			UserID:        &user.ID,
+			RequestIP:     ip,
+		})
+		if err != nil {
+			return nil, nil, fmt.Errorf("staff account created but failed to send verification email: %w", err)
+		}
 	}
 
 	// Reload with Role
@@ -67,7 +117,80 @@ func (s *userService) CreateUser(ctx context.Context, actorID string, req *dto.C
 
 	s.auditService.LogAction(ctx, &actorID, "CREATE_USER", "users", user.ID, nil, freshUser, ip, ua)
 
-	return toUserResponse(freshUser), nil
+	return toUserResponse(freshUser), challenge, nil
+}
+
+func (s *userService) VerifyStaffOTP(ctx context.Context, actorID string, req *dto.VerifyStaffOTPRequest, ip, ua string) (*dto.UserResponse, error) {
+	if s.otpService == nil || s.db == nil {
+		return nil, errors.New("OTP verification service is not configured")
+	}
+	cleanEmail := strings.ToLower(strings.TrimSpace(req.Email))
+	var updatedUser *model.User
+
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if _, err := s.otpService.VerifyAndConsume(ctx, tx, req.VerificationID, cleanEmail, email.PurposeStaffVerify, req.OTP); err != nil {
+			return err
+		}
+		now := time.Now().UTC()
+		res := tx.Model(&model.User{}).
+			Where("LOWER(email) = ?", cleanEmail).
+			Updates(map[string]interface{}{
+				"email_verified": true,
+				"is_active":      true,
+				"status":         model.StatusActive,
+				"verified_at":    now,
+			})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return errors.New("staff user not found")
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	updatedUser, err = s.repo.GetByEmail(ctx, cleanEmail)
+	if err != nil {
+		return nil, err
+	}
+	s.auditService.LogAction(ctx, &actorID, "VERIFY_STAFF_EMAIL", "users", updatedUser.ID, nil, map[string]string{"status": model.StatusActive}, ip, ua)
+	return toUserResponse(updatedUser), nil
+}
+
+func (s *userService) ResendStaffOTP(ctx context.Context, actorID string, req *dto.ResendStaffOTPRequest, ip, ua string) (*otpSvc.OTPChallenge, error) {
+	if s.otpService == nil {
+		return nil, errors.New("OTP verification service is not configured")
+	}
+	cleanEmail := strings.ToLower(strings.TrimSpace(req.Email))
+	user, err := s.repo.GetByEmail(ctx, cleanEmail)
+	if err != nil || user == nil {
+		return nil, errors.New("staff user not found")
+	}
+	if user.EmailVerified && user.Status == model.StatusActive {
+		return nil, errors.New("staff account is already verified")
+	}
+
+	recipientName := strings.TrimSpace(user.FirstName + " " + user.LastName)
+	var challenge *otpSvc.OTPChallenge
+	if strings.TrimSpace(req.VerificationID) != "" {
+		challenge, err = s.otpService.ResendOTP(ctx, req.VerificationID, email.PurposeStaffVerify, recipientName)
+	} else {
+		challenge, err = s.otpService.IssueOTP(ctx, otpSvc.IssueOTPParams{
+			Purpose:       email.PurposeStaffVerify,
+			Email:         user.Email,
+			RecipientName: recipientName,
+			UserID:        &user.ID,
+			RequestIP:     ip,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	s.auditService.LogAction(ctx, &actorID, "RESEND_STAFF_OTP", "users", user.ID, nil, nil, ip, ua)
+	return challenge, nil
 }
 
 func (s *userService) ListUsers(ctx context.Context, page, limit int) ([]dto.UserResponse, int64, error) {
@@ -115,6 +238,11 @@ func (s *userService) UpdateUserStatus(ctx context.Context, actorID, targetID st
 
 	oldStatus := user.IsActive
 	user.IsActive = isActive
+	if isActive {
+		user.Status = model.StatusActive
+	} else {
+		user.Status = model.StatusDisabled
+	}
 
 	if err := s.repo.Update(ctx, user); err != nil {
 		return err
@@ -135,15 +263,20 @@ func (s *userService) GetRoles(ctx context.Context) ([]model.Role, error) {
 
 func toUserResponse(u *model.User) *dto.UserResponse {
 	return &dto.UserResponse{
-		ID:        u.ID,
-		RoleID:    u.RoleID,
-		RoleName:  u.Role.Name,
-		Username:  u.Username,
-		Email:     u.Email,
-		FirstName: u.FirstName,
-		LastName:  u.LastName,
-		IsActive:  u.IsActive,
-		CreatedAt: u.CreatedAt,
+		ID:            u.ID,
+		RoleID:        u.RoleID,
+		RoleName:      u.Role.Name,
+		Username:      u.Username,
+		Email:         u.Email,
+		FirstName:     u.FirstName,
+		LastName:      u.LastName,
+		Phone:         u.Phone,
+		Department:    u.Department,
+		Status:        u.Status,
+		IsActive:      u.IsActive,
+		EmailVerified: u.EmailVerified,
+		VerifiedAt:    u.VerifiedAt,
+		CreatedAt:     u.CreatedAt,
 	}
 }
 

@@ -43,6 +43,10 @@ func setupPhotoTestDB(t *testing.T) *gorm.DB {
 			last_name TEXT,
 			is_active BOOLEAN DEFAULT TRUE,
 			email_verified BOOLEAN DEFAULT TRUE,
+			status TEXT NOT NULL DEFAULT 'ACTIVE',
+			phone TEXT NOT NULL DEFAULT '',
+			department TEXT NOT NULL DEFAULT '',
+			verified_at DATETIME,
 			email_verified_at DATETIME,
 			created_at DATETIME,
 			updated_at DATETIME

@@ -26,6 +26,7 @@ func newUserTestEnv(t *testing.T) (service.UserService, *gorm.DB) {
 		CREATE TABLE users (id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))), role_id INTEGER NOT NULL,
 			username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
 			first_name TEXT NOT NULL, last_name TEXT NOT NULL, is_active BOOLEAN NOT NULL, email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+			status TEXT NOT NULL DEFAULT 'ACTIVE', phone TEXT NOT NULL DEFAULT '', department TEXT NOT NULL DEFAULT '', verified_at DATETIME,
 			created_at DATETIME, updated_at DATETIME);
 		CREATE TABLE audit_logs (id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))), user_id TEXT, action TEXT,
 			entity_name TEXT, entity_id TEXT, old_values TEXT, new_values TEXT, ip_address TEXT, user_agent TEXT, created_at DATETIME);

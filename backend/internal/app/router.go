@@ -156,6 +156,8 @@ func SetupRouter(
 			// Users & Roles
 			admin.GET("/users", uHdlr.ListUsers)
 			admin.POST("/users", uHdlr.CreateUser)
+			admin.POST("/users/verify-otp", uHdlr.VerifyStaffOTP)
+			admin.POST("/users/resend-otp", uHdlr.ResendStaffOTP)
 			admin.GET("/users/:id", uHdlr.GetUser)
 			admin.PUT("/users/:id/status", uHdlr.UpdateStatus)
 			admin.GET("/roles", uHdlr.GetRoles)

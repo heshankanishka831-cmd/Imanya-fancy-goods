@@ -28,13 +28,55 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 	}
 
 	actorID := middleware.GetCurrentUserID(c)
-	user, err := h.userService.CreateUser(c.Request.Context(), actorID, &req, c.ClientIP(), c.Request.UserAgent())
+	user, challenge, err := h.userService.CreateStaffWithOTP(c.Request.Context(), actorID, &req, c.ClientIP(), c.Request.UserAgent())
 	if err != nil {
 		response.BadRequest(c, err.Error())
 		return
 	}
 
+	if challenge != nil {
+		response.Success(c, http.StatusCreated, gin.H{
+			"user":          user,
+			"otp_challenge": challenge,
+		})
+		return
+	}
+
 	response.Success(c, http.StatusCreated, user)
+}
+
+func (h *UserHandler) VerifyStaffOTP(c *gin.Context) {
+	var req dto.VerifyStaffOTPRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Invalid OTP verification payload", err.Error())
+		return
+	}
+
+	actorID := middleware.GetCurrentUserID(c)
+	user, err := h.userService.VerifyStaffOTP(c.Request.Context(), actorID, &req, c.ClientIP(), c.Request.UserAgent())
+	if err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+
+	response.Success(c, http.StatusOK, user)
+}
+
+func (h *UserHandler) ResendStaffOTP(c *gin.Context) {
+	var req dto.ResendStaffOTPRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Invalid resend OTP payload", err.Error())
+		return
+	}
+
+	actorID := middleware.GetCurrentUserID(c)
+	challenge, err := h.userService.ResendStaffOTP(c.Request.Context(), actorID, &req, c.ClientIP(), c.Request.UserAgent())
+	if err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+
+	response.Success(c, http.StatusOK, challenge)
 }
 
 func (h *UserHandler) ListUsers(c *gin.Context) {
