@@ -237,7 +237,7 @@ export const DashboardPage: React.FC = () => {
       icon: Users,
       trend: 'Registered commercial clients',
       trendColor: 'text-sky-600 font-bold',
-      subtext: 'Verified retail shop buyers',
+      subtext: 'Verified wholesale shop buyers',
       iconBg: 'bg-gradient-to-tl from-sky-700 to-sky-600 text-white shadow-sky-600/20',
       link: '/admin/customers',
     },
@@ -933,7 +933,7 @@ export const DashboardPage: React.FC = () => {
                 <Bell className="h-10 w-10 mx-auto text-gray-300 mb-2" />
                 <p className="text-xs font-medium">No customer orders recorded yet.</p>
                 <p className="text-[11px] text-gray-400 mt-1">
-                  When retail buyers submit carts, orders will populate this live timeline.
+                  When wholesale buyers submit carts, orders will populate this live timeline.
                 </p>
               </div>
             ) : (

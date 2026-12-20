@@ -58,7 +58,7 @@ export const ReportsPage: React.FC = () => {
     return products.reduce((acc, p) => acc + (p.current_stock || 0) * (p.cost_price || 0), 0);
   }, [products]);
 
-  const invTotalRetail = useMemo(() => {
+  const invTotalWholesale = useMemo(() => {
     return products.reduce((acc, p) => acc + (p.current_stock || 0) * (p.selling_price || 0), 0);
   }, [products]);
 
@@ -348,7 +348,7 @@ export const ReportsPage: React.FC = () => {
                 Stock Valuation
               </span>
               <p className="text-xl font-extrabold text-blue-700 tracking-tight">
-                {formatCurrency(invTotalRetail)}
+                {formatCurrency(invTotalWholesale)}
               </p>
               <span className="text-[10px] text-gray-500">Potential Gross Sales</span>
             </div>
@@ -358,7 +358,7 @@ export const ReportsPage: React.FC = () => {
                 Gross Margin Spread
               </span>
               <p className="text-xl font-extrabold text-emerald-700 tracking-tight">
-                {formatCurrency(Math.max(0, invTotalRetail - invTotalCost))}
+                {formatCurrency(Math.max(0, invTotalWholesale - invTotalCost))}
               </p>
               <span className="text-[10px] text-emerald-600 font-semibold">Estimated Gross Profit</span>
             </div>

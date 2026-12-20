@@ -167,7 +167,7 @@ export const CustomerHomePage: React.FC<CustomerHomePageProps> = ({
           <div className="mx-auto flex max-w-3xl flex-col items-center text-center motion-safe:animate-fade-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-[#4C9091] shadow-sm backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[#9AC640]" />
-              Wholesale &amp; retail<span className="hidden sm:inline">&nbsp;· Kandy</span>
+              Wholesale<span className="hidden sm:inline">&nbsp;· Kandy</span>
             </p>
 
             <h1 className="mt-6 font-display text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900">

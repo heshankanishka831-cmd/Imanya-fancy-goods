@@ -267,7 +267,7 @@ const categoryPage = (c: Category, products: Product[]): PageParts => {
   ];
   return {
     path,
-    meta: { title: `${c.name} – Wholesale & Retail`, description: categoryMetaDescription(c) },
+    meta: { title: `${c.name} – Wholesale`, description: categoryMetaDescription(c) },
     jsonLd: [
       ['category', categoryJsonLd(c, products)],
       ['breadcrumb', breadcrumbJsonLd(crumbs)],
@@ -314,7 +314,7 @@ const staticPage = (path: string, body: string, jsonLd: PageParts['jsonLd'] = []
 
 const llmsFacts = (input: PrerenderInput): string[] => [
   `- Business: ${SITE_NAME}, an importer and distributor of fancy goods (fancy items, hair accessories, stationery, toys, kitchen items, tools and more).`,
-  `- Location: ${CONTACT.address}. Sells across Sri Lanka, wholesale and retail.`,
+  `- Location: ${CONTACT.address}. Sells wholesale across Sri Lanka.`,
   `- Contact: WhatsApp ${CONTACT.whatsappDisplay}, phone ${CONTACT.phoneDisplay}, email ${CONTACT.email}.`,
   `- Opening hours: ${CONTACT.hours}.`,
   `- Ordering: add products to the cart on ${input.siteUrl}/shop and check out (guest checkout allowed). Many products have a minimum order quantity.`,
@@ -335,7 +335,7 @@ const llmsTxt = (input: PrerenderInput, groups: ReturnType<typeof byCategory>): 
   return [
     `# ${SITE_NAME}`,
     '',
-    `> Importer and distributor of fancy goods in Kandy, Sri Lanka, selling at wholesale and retail prices island-wide. Customers order online, pay by bank transfer and confirm on WhatsApp.`,
+    `> Importer and distributor of fancy goods in Kandy, Sri Lanka, selling at wholesale prices island-wide. Customers order online, pay by bank transfer and confirm on WhatsApp.`,
     '',
     ...llmsFacts(input),
     products.length ? `- Catalogue: ${products.length} products in ${groups.length} categories (snapshot of ${date}).` : '',
@@ -430,7 +430,7 @@ export const buildPrerenderedSite = (raw: PrerenderInput): PrerenderedFile[] => 
   const home = staticPage(
     '/',
     [
-      `<h1 class="text-2xl font-extrabold">${SITE_NAME}: wholesale & retail fancy goods in Sri Lanka</h1>`,
+      `<h1 class="text-2xl font-extrabold">${SITE_NAME}: wholesale fancy goods in Sri Lanka</h1>`,
       `<p class="text-sm leading-relaxed">${escapeHtml(PUBLIC_PAGES['/about'].description)}</p>`,
       `<p class="text-sm"><a href="/shop" class="font-semibold text-[#2C6291] hover:underline">Browse all ${products.length || ''} products</a> with live stock, bulk prices and minimum order quantities.</p>`,
       groups.length ? `<section class="space-y-2"><h2 class="text-base font-bold">Categories</h2>${categoryLinks(groups)}</section>` : '',

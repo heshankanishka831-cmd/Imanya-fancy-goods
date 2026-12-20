@@ -521,7 +521,7 @@ export const StorefrontPage: React.FC = () => {
             Need Bulk Container Imports or Custom Variety Packs?
           </h3>
           <p className="text-xs sm:text-sm text-blue-200 leading-relaxed">
-            Our trade representatives assist retail store managers, boutique owners, and commercial buyers with bulk reservations, custom carton packaging, and swift WhatsApp bank slip verification.
+            Our trade representatives assist wholesale store managers, boutique owners, and commercial buyers with bulk reservations, custom carton packaging, and swift WhatsApp bank slip verification.
           </p>
         </div>
 

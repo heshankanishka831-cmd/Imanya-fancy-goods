@@ -146,7 +146,7 @@ func TestCategoryPageAndPagination(t *testing.T) {
 
 	rec := get(r, "/categories/gift-items")
 	require.Equal(t, http.StatusOK, rec.Code)
-	require.Contains(t, rec.Body.String(), "<title>Gift Items – Wholesale &amp; Retail | Imanya Fancy Goods</title>")
+	require.Contains(t, rec.Body.String(), "<title>Gift Items – Wholesale | Imanya Fancy Goods</title>")
 	require.Contains(t, rec.Body.String(), `href="https://shop.example.lk/categories/gift-items"`)
 	require.Equal(t, "CollectionPage", structuredData(t, rec.Body.String())["category"]["@type"])
 

@@ -34,7 +34,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
           'Some products have a minimum order quantity, shown on the product card and product page. The cart will not let you order less than that amount.',
       },
       {
-        question: 'Do you sell wholesale and retail?',
+        question: 'Do you sell wholesale?',
         answer:
           'Yes. Our catalogue shows prices for each item, and many products are sold in wholesale quantities. Message us on WhatsApp for large or regular orders.',
       },

@@ -1,7 +1,7 @@
 # Imanya Fancy Goods — Project Overview
 
 ## 1. Purpose & Business Domain
-**Imanya Fancy Goods** is a full-stack Import, Wholesale/Retail Product Distribution, Customer Storefront, and Administration Management Web Application.
+**Imanya Fancy Goods** is a full-stack Import, Wholesale Product Distribution, Customer Storefront, and Administration Management Web Application.
 
 It serves two primary user groups:
 1. **Storefront Visitors & Registered Customers**: Browse products and categories, search and filter by price/stock/discounts, manage a persistent wishlist, add items to a session-backed shopping cart (enforcing minimum order quantities and live stock), place orders either as a **Guest** (without login) or as an **Authenticated Customer** (with loyalty tier tracking, order history, and profile/photo management).

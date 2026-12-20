@@ -328,7 +328,7 @@ export const AboutPage: React.FC = () => {
             </h1>
             <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-slate-600">
               Imanya Fancy Goods (Pvt) Ltd imports and distributes fancy items, stationery, kitchen items and hardware
-              tools from Kandy, at wholesale and retail prices.
+              tools from Kandy, at wholesale prices.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
@@ -347,7 +347,7 @@ export const AboutPage: React.FC = () => {
               </a>
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-slate-700">
-              {['Registered company', 'Wholesale & retail', 'Island-wide delivery'].map((item) => (
+              {['Registered company', 'Wholesale', 'Island-wide delivery'].map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-[#9AC640]" />
                   {item}
@@ -384,7 +384,7 @@ export const AboutPage: React.FC = () => {
         <SectionTitle
           eyebrow="What we supply"
           title="Four product lines, one supplier"
-          text="Shops order in bulk at wholesale prices, and anyone can buy single items at retail prices."
+          text="Shops and buyers order in bulk at wholesale prices."
         />
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {PRODUCT_LINES.map(({ icon: Icon, title, text, tint }) => (
@@ -420,7 +420,7 @@ export const AboutPage: React.FC = () => {
             <p className="text-xs font-semibold text-[#2C6291]">Founder, Imanya Fancy Goods (Pvt) Ltd.</p>
             <p className="mt-2 text-xs leading-snug text-slate-600 sm:text-sm">
               Shehan Shafi founded Imanya Fancy Goods as an importer and distribution wholesaler of fancy items,
-              stationery, kitchen items and hardware tools, supplying retailers and customers across Sri Lanka.
+              stationery, kitchen items and hardware tools, supplying wholesale buyers and customers across Sri Lanka.
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:justify-start">
               {PRODUCT_LINES.map(({ title }) => (

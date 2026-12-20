@@ -19,8 +19,8 @@ import (
 // Keep these in sync with frontend/src/seo/siteConfig.ts and RouteSeo.tsx.
 const (
 	SiteName           = "Imanya Fancy Goods"
-	DefaultTitle       = "Imanya Fancy Goods | Wholesale & Retail Fancy Goods in Sri Lanka"
-	DefaultDescription = "Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Kandy."
+	DefaultTitle       = "Imanya Fancy Goods | Wholesale Fancy Goods in Sri Lanka"
+	DefaultDescription = "Imported fancy goods at wholesale prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Kandy."
 	DefaultImagePath   = "/logo.jpg"
 
 	// Markers in frontend/index.html around the per-page tags this package replaces.
@@ -202,7 +202,7 @@ func ProductDescription(p *dto.ProductPublicResponse) string {
 	} else {
 		parts = append(parts, "currently out of stock")
 	}
-	return Truncate(strings.Join(parts, ", ")+". Wholesale & retail from "+SiteName+", Kandy.", 155)
+	return Truncate(strings.Join(parts, ", ")+". Wholesale from "+SiteName+", Kandy.", 155)
 }
 
 // CategoryDescription mirrors categoryMetaDescription() in the frontend.
@@ -211,7 +211,7 @@ func CategoryDescription(c *dto.CategoryResponse) string {
 		return Truncate(c.Description, 155)
 	}
 	return Truncate(fmt.Sprintf(
-		"Shop %s from %s: imported fancy goods at wholesale and retail prices, with live stock and WhatsApp ordering across Sri Lanka.",
+		"Shop %s from %s: imported fancy goods at wholesale prices, with live stock and WhatsApp ordering across Sri Lanka.",
 		c.Name, SiteName), 155)
 }
 

@@ -7,10 +7,10 @@ export const SITE_URL: string = (
 
 export const SITE_NAME = 'Imanya Fancy Goods';
 
-export const DEFAULT_TITLE = 'Imanya Fancy Goods | Wholesale & Retail Fancy Goods in Sri Lanka';
+export const DEFAULT_TITLE = 'Imanya Fancy Goods | Wholesale Fancy Goods in Sri Lanka';
 
 export const DEFAULT_DESCRIPTION =
-  'Imported fancy goods at wholesale and retail prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Kandy.';
+  'Imported fancy goods at wholesale prices in Sri Lanka. Browse the catalogue, order in bulk, and confirm orders on WhatsApp with Imanya Fancy Goods, Kandy.';
 
 /** Default share image (served from /public). */
 export const DEFAULT_IMAGE_PATH = '/logo.jpg';

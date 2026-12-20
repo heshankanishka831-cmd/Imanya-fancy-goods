@@ -20,7 +20,7 @@ export const PUBLIC_PAGES: Record<string, PageMeta> = {
   '/categories': {
     title: 'Product Categories',
     description:
-      'Explore every fancy goods category from Imanya Fancy Goods, an importer and distributor in Kandy, supplying retailers across Sri Lanka.',
+      'Explore every fancy goods category from Imanya Fancy Goods, an importer and distributor in Kandy, supplying wholesale buyers across Sri Lanka.',
   },
   '/faq': {
     title: 'Frequently Asked Questions',
@@ -35,7 +35,7 @@ export const PUBLIC_PAGES: Record<string, PageMeta> = {
   '/about': {
     title: 'About Us',
     description:
-      'Imanya Fancy Goods (Pvt) Ltd, founded by Shehan Shafi, imports and distributes fancy items, stationery, kitchen items and hardware tools across Sri Lanka at wholesale and retail prices. Based in Kandy.',
+      'Imanya Fancy Goods (Pvt) Ltd, founded by Shehan Shafi, imports and distributes fancy items, stationery, kitchen items and hardware tools across Sri Lanka at wholesale prices. Based in Kandy.',
   },
   '/track-order': {
     title: 'Track Your Order',

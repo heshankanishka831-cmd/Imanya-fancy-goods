@@ -9,7 +9,7 @@
 
 ## 1. Project Overview
 
-**Imanya Fancy Goods** is a full-stack web application for import, wholesale/retail fancy goods distribution, customer e-commerce (authenticated and guest checkout), WhatsApp-assisted bank-transfer order confirmation, and internal business administration.
+**Imanya Fancy Goods** is a full-stack web application for import, wholesale fancy goods distribution, customer e-commerce (authenticated and guest checkout), WhatsApp-assisted bank-transfer order confirmation, and internal business administration.
 
 ### Architecture & Verified Tech Stack
 

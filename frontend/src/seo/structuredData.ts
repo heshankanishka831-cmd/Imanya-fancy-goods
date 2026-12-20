@@ -30,14 +30,14 @@ export const metaDescription = (p: Product): string => {
     minQty > 1 ? `minimum order ${minQty}` : null,
     p.in_stock ? 'in stock' : 'currently out of stock',
   ].filter(Boolean);
-  return truncate(`${parts.join(', ')}. Wholesale & retail from ${SITE_NAME}, Kandy.`, 155);
+  return truncate(`${parts.join(', ')}. Wholesale from ${SITE_NAME}, Kandy.`, 155);
 };
 
 export const categoryMetaDescription = (c: Category): string =>
   c.description && c.description.trim().length >= 60
     ? truncate(c.description, 155)
     : truncate(
-        `Shop ${c.name} from ${SITE_NAME}: imported fancy goods at wholesale and retail prices, with live stock and WhatsApp ordering across Sri Lanka.`,
+        `Shop ${c.name} from ${SITE_NAME}: imported fancy goods at wholesale prices, with live stock and WhatsApp ordering across Sri Lanka.`,
         155
       );
 

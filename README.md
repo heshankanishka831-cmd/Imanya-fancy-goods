@@ -4,7 +4,7 @@
 
 # Imanya Fancy Goods
 
-**Import, wholesale and retail distribution platform for a fancy goods business in Pettah, Colombo**
+**Import and wholesale distribution platform for a fancy goods business in Pettah, Colombo**
 
 An online storefront for customers and a full back office for staff: catalogue, stock, suppliers, purchase orders, orders, shipping, customers, loyalty and reports.
 

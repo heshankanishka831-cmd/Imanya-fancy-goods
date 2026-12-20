@@ -105,7 +105,7 @@ export const CategoryPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <Seo
-        title={page > 1 ? `${category.name} – Page ${page}` : `${category.name} – Wholesale & Retail`}
+        title={page > 1 ? `${category.name} – Page ${page}` : `${category.name} – Wholesale`}
         description={categoryMetaDescription(category)}
         canonicalPath={pageHref(page)}
       />
@@ -116,7 +116,7 @@ export const CategoryPage: React.FC = () => {
         title={category.name}
         subtitle={
           category.description ||
-          `${totalItems} product${totalItems === 1 ? '' : 's'} available at wholesale and retail prices.`
+          `${totalItems} product${totalItems === 1 ? '' : 's'} available at wholesale prices.`
         }
         breadcrumbs={[
           { label: 'Home', href: '/' },

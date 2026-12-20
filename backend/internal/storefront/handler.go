@@ -71,7 +71,7 @@ var staticPages = map[string]PageMeta{
 	},
 	"/categories": {
 		Title:       BuildTitle("Product Categories"),
-		Description: "Explore every fancy goods category from Imanya Fancy Goods, an importer and distributor in Kandy, supplying retailers across Sri Lanka.",
+		Description: "Explore every fancy goods category from Imanya Fancy Goods, an importer and distributor in Kandy, supplying wholesale buyers across Sri Lanka.",
 	},
 	"/faq": {
 		Title:       BuildTitle("Frequently Asked Questions"),
@@ -83,7 +83,7 @@ var staticPages = map[string]PageMeta{
 	},
 	"/about": {
 		Title:       BuildTitle("About Us"),
-		Description: "Imanya Fancy Goods (Pvt) Ltd, founded by Shehan Shafi, imports and distributes fancy items, stationery, kitchen items and hardware tools across Sri Lanka at wholesale and retail prices. Based in Kandy.",
+		Description: "Imanya Fancy Goods (Pvt) Ltd, founded by Shehan Shafi, imports and distributes fancy items, stationery, kitchen items and hardware tools across Sri Lanka at wholesale prices. Based in Kandy.",
 	},
 	"/track-order": {
 		Title:       BuildTitle("Track Your Order"),
@@ -258,7 +258,7 @@ func (h *Handler) categoryMeta(c *gin.Context, slug string) (int, PageMeta) {
 
 	base := "/categories/" + cat.Slug
 	canonical := h.abs(base)
-	title := BuildTitle(cat.Name + " – Wholesale & Retail")
+	title := BuildTitle(cat.Name + " – Wholesale")
 	if page, _ := strconv.Atoi(c.Query("page")); page > 1 {
 		canonical = h.abs(fmt.Sprintf("%s?page=%d", base, page))
 		title = BuildTitle(fmt.Sprintf("%s – Page %d", cat.Name, page))
