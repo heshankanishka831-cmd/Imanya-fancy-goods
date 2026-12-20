@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { X, Trash2, ShoppingBag, Plus, Minus, ArrowRight, Truck, CheckCircle2, MessageSquare, AlertTriangle } from 'lucide-react';
 import { useCart } from './CartContext';
 import { formatCurrency } from '../../utils/formatters';
-import { CheckoutModal } from './CheckoutModal';
+import { buildWhatsAppCartUrl } from '../../utils/whatsapp';
 
 export const CartDrawer: React.FC = () => {
-  const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeItem } = useCart();
+  const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeItem, clearCart } = useCart();
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -227,13 +227,13 @@ export const CartDrawer: React.FC = () => {
                   type="button"
                   disabled={cart.items.some((it) => it.quantity < (it.min_order_quantity || 1) || it.quantity > it.available_stock)}
                   onClick={() => {
-                    setIsCartOpen(false);
-                    navigate('/checkout');
+                    const url = buildWhatsAppCartUrl(cart.items, cart.total_amount);
+                    window.open(url, '_blank', 'noopener,noreferrer');
                   }}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#2C6291] hover:bg-[#1C4263] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md shadow-[#2C6291]/25 transition-all hover:scale-[1.01] active:scale-95"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md shadow-[#25D366]/25 transition-all hover:scale-[1.01] active:scale-95"
                 >
-                  <ShoppingBag className="h-4 w-4" />
-                  <span>Proceed to Checkout</span>
+                  <MessageSquare className="h-4 w-4" />
+                  <span>Send Order via WhatsApp</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
 
@@ -263,12 +263,11 @@ export const CartDrawer: React.FC = () => {
 
                 <button
                   type="button"
-                  disabled={cart.items.some((it) => it.quantity < (it.min_order_quantity || 1) || it.quantity > it.available_stock)}
-                  onClick={() => setIsCheckoutOpen(true)}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 disabled:opacity-40 disabled:cursor-not-allowed text-[#128C7E] font-bold text-xs transition-colors"
+                  onClick={() => clearCart()}
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition-colors"
                 >
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  <span>Quick WhatsApp Modal</span>
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Clear Cart</span>
                 </button>
 
                 <p className="text-center text-[10px] text-slate-400">
@@ -280,13 +279,6 @@ export const CartDrawer: React.FC = () => {
         </div>
       </div>
 
-      <CheckoutModal
-        isOpen={isCheckoutOpen}
-        onClose={() => {
-          setIsCheckoutOpen(false);
-          setIsCartOpen(false);
-        }}
-      />
     </>
   );
 };

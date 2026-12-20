@@ -1,4 +1,4 @@
-import type { Order } from '../types/index';
+import type { CartItem, Order } from '../types/index';
 import { CONTACT } from '../config/store';
 
 /**
@@ -108,4 +108,60 @@ export const buildWhatsAppOrderUrl = (
 
   const encoded = encodeURIComponent(rawMessage);
   return `https://wa.me/${destinationNumber}?text=${encoded}`;
+};
+
+const formatWhatsAppPrice = (amount: number): string => {
+  const num = Number(amount) || 0;
+  return `Rs. ${num.toLocaleString('en-US', {
+    minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
+};
+
+/**
+ * Formats a direct WhatsApp order message from the current shopping cart items
+ * without requiring a separate customer details form.
+ */
+export const formatWhatsAppCartMessage = (
+  items: CartItem[],
+  totalAmount: number
+): string => {
+  let msg = `Hello Imanya Fancy Goods Team!\n\n`;
+  msg += `I would like to place an order.\n\n`;
+  msg += `Order Details:\n\n`;
+
+  items.forEach((item, index) => {
+    const sku = item.product_sku?.trim() || 'N/A';
+    const unitPrice = Number(item.unit_price) || 0;
+    const subtotal = Number(item.subtotal) || unitPrice * item.quantity;
+
+    msg += `${index + 1}. Product: ${item.product_name}\n`;
+    msg += `   Item Code: ${sku}\n`;
+    msg += `   Quantity: ${item.quantity}\n`;
+    msg += `   Unit Price: ${formatWhatsAppPrice(unitPrice)}\n`;
+    msg += `   Subtotal: ${formatWhatsAppPrice(subtotal)}\n\n`;
+  });
+
+  msg += `Total Amount: ${formatWhatsAppPrice(totalAmount)}\n\n`;
+  msg += `Please confirm product availability and provide the payment instructions.\n\n`;
+  msg += `Thank you!`;
+
+  return msg;
+};
+
+/**
+ * Builds a direct WhatsApp URL from cart items, pointing to the official
+ * Imanya Fancy Goods WhatsApp business number.
+ */
+export const buildWhatsAppCartUrl = (
+  items: CartItem[],
+  totalAmount: number,
+  customStorePhone?: string
+): string => {
+  const rawMessage = formatWhatsAppCartMessage(items, totalAmount);
+  const destinationNumber = customStorePhone
+    ? normalizeWhatsAppNumber(customStorePhone)
+    : STORE_WHATSAPP_NUMBER;
+
+  return `https://wa.me/${destinationNumber}?text=${encodeURIComponent(rawMessage)}`;
 };

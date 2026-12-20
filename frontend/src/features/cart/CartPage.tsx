@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import { useCart } from './CartContext';
 import { formatCurrency } from '../../utils/formatters';
+import { buildWhatsAppCartUrl } from '../../utils/whatsapp';
 import { CartItem } from '../../types';
 
 export const CartPage: React.FC = () => {
-  const { cart, isLoading, updateQuantity, removeItem } = useCart();
+  const { cart, isLoading, updateQuantity, removeItem, clearCart } = useCart();
   const navigate = useNavigate();
 
   const [draftQuantities, setDraftQuantities] = useState<Record<string, string>>({});
@@ -93,6 +94,29 @@ export const CartPage: React.FC = () => {
     }
   };
 
+  const handleClearCart = async () => {
+    if (items.length === 0) return;
+    setCartError(null);
+    try {
+      setBusyItemId('__clear__');
+      await clearCart();
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.error?.message ||
+        err?.message ||
+        'Failed to clear cart.';
+      setCartError(msg);
+    } finally {
+      setBusyItemId(null);
+    }
+  };
+
+  const handleSendWhatsAppOrder = () => {
+    if (!canCheckout) return;
+    const url = buildWhatsAppCartUrl(items, totalAmount);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 font-sans">
       {/* Header */}
@@ -120,10 +144,11 @@ export const CartPage: React.FC = () => {
           <button
             type="button"
             disabled={!canCheckout}
-            onClick={() => navigate('/checkout')}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2C6291] hover:bg-[#1C4263] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#2C6291]/20 transition-all"
+            onClick={handleSendWhatsAppOrder}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow-md shadow-[#25D366]/20 transition-all"
           >
-            <span>Proceed to Checkout</span>
+            <MessageSquare className="h-4 w-4" />
+            <span>Send Order via WhatsApp</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         )}
@@ -361,21 +386,32 @@ export const CartPage: React.FC = () => {
             <button
               type="button"
               disabled={!canCheckout}
-              onClick={() => navigate('/checkout')}
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#2C6291] hover:bg-[#1C4263] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md shadow-[#2C6291]/25 transition-all"
+              onClick={handleSendWhatsAppOrder}
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md shadow-[#25D366]/25 transition-all"
             >
-              <ShoppingBag className="h-4 w-4" />
-              <span>Proceed to Checkout</span>
+              <MessageSquare className="h-4 w-4" />
+              <span>Send Order via WhatsApp</span>
               <ArrowRight className="h-4 w-4" />
             </button>
 
-            <Link
-              to="/shop"
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Continue Shopping</span>
-            </Link>
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                to="/shop"
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Continue Shopping</span>
+              </Link>
+              <button
+                type="button"
+                disabled={items.length === 0 || busyItemId === '__clear__'}
+                onClick={handleClearCart}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 disabled:cursor-not-allowed text-rose-700 font-bold text-xs transition-colors"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Clear Cart</span>
+              </button>
+            </div>
 
             <p className="text-center text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
               <MessageSquare className="h-3.5 w-3.5 text-emerald-600" />
